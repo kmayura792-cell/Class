@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="si">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ස්මාර්ට් Commerce පන්තිය | Student LMS</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Tailwind Custom Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: "#0F2552",
+                        gold: "#FFC700",
+                        soft: "#F5F7FA"
+                    },
+                    fontFamily: {
+                        sans: [
+                            "Inter",
+                            "Noto Sans Sinhala",
+                            "system-ui",
+                            "sans-serif"
+                        ]
+                    },
+                    boxShadow: {
+                        premium:
+                            "0 10px 40px rgba(15, 37, 82, 0.10)"
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- Google Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: "Inter", "Noto Sans Sinhala", sans-serif;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+
+        .nav-link.active {
+            color: #0F2552;
+            background: #FFC700;
+        }
+
+        .modal-backdrop {
+            background: rgba(3, 12, 29, 0.72);
+        }
+
+        .gold-gradient {
+            background: linear-gradient(
+                135deg,
+                #FFC700,
+                #FFE27A
+            );
+        }
+
+        .navy-gradient {
+            background: linear-gradient(
+                135deg,
+                #0F2552,
+                #19366F
+            );
+        }
+
+        .progress-bar {
+            transition: width 0.8s ease;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #0F2552;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #eef1f5;
+        }
+    </style>
+</head>
+
+<body class="bg-soft text-slate-800">
+
+    <!-- =========================================================
+         NAVIGATION
+    ========================================================== -->
+    <header class="sticky top-0 z-40 glass border-b border-slate-200">
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+            <div class="h-20 flex items-center justify-between">
+
+                <!-- Logo -->
+                <button
+                    onclick="showSection('home')"
+                    class="flex items-center gap-3 text-left">
+
+                    <div
+                        class="w-11 h-11 rounded-xl navy-gradient text-white flex items-center justify-center font-extrabold text-lg shadow-lg">
+                        SC
+                    </div>
+
+                    <div>
+                        <h1 class="font-extrabold text-navy leading-tight">
+                            ස්මාර්ට් Commerce පන්තිය
+                        </h1>
+
+                        <p class="text-xs text-slate-500">
+                            O/L Commerce Student Portal
+                        </p>
+                    </div>
+                </button>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden lg:flex items-center gap-1">
+
+                    <button
+                        class="nav-link active px-4 py-2 rounded-lg text-sm font-semibold transition"
+                        data-section="home"
+                        onclick="showSection('home')">
+                        Home
+                    </button>
+
+                    <button
+                        class="nav-link px-4 py-2 rounded-lg text-sm font-semibold transition"
+                        data-section="recordings"
+                        onclick="showSection('recordings')">
+                        Class Recordings
+                    </button>
+
+                    <button
+                        class="nav-link px-4 py-2 rounded-lg text-sm font-semibold transition"
+                        data-section="materials"
+                        onclick="showSection('materials')">
+                        Tutes / PDFs
+                    </button>
+
+                    <button
+                        class="nav-link px-4 py-2 rounded-lg text-sm font-semibold transition"
+                        data-section="marks"
+                        onclick="showSection('marks')">
+                        Marks Tracker
+                    </button>
+
+                    <button
+                        class="nav-link px-4 py-2 rounded-lg text-sm font-semibold transition"
+                        data-section="contact"
+                        onclick="showSection('contact')">
+                        Contact
+                    </button>
+
+                </nav>
+
+                <!-- Authentication Button -->
+                <div class="flex items-center gap-3">
+
+                    <div
+                        id="studentMiniProfile"
+                        class="hidden sm:block text-right">
+                    </div>
+
+                    <button
+                        id="authButton"
+                        onclick="openLoginModal()"
+                        class="gold-gradient text-navy font-bold px-5 py-2.5 rounded-xl shadow-md hover:shadow-lg transition">
+                        Student Login
+                    </button>
+
+                    <!-- Mobile Menu -->
+                    <button
+                        onclick="toggleMobileMenu()"
+                        class="lg:hidden w-10 h-10 rounded-lg border border-slate-300">
+                        ☰
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- Mobile Navigation -->
+            <nav
+                id="mobileMenu"
+                class="hidden lg:hidden pb-4 space-y-1">
+
+                <button onclick="showSection('home')"
+                    class="block w-full text-left px-4 py-3 rounded-lg">
+                    Home
+                </button>
+
+                <button onclick="showSection('recordings')"
+                    class="block w-full text-left px-4 py-3 rounded-lg">
+                    Class Recordings
+                </button>
+
+                <button onclick="showSection('materials')"
+                    class="block w-full text-left px-4 py-3 rounded-lg">
+                    Tutes / PDFs
+                </button>
+
+                <button onclick="showSection('marks')"
+                    class="block w-full text-left px-4 py-3 rounded-lg">
+                    Marks Tracker
+                </button>
+
+                <button onclick="showSection('contact')"
+                    class="block w-full text-left px-4 py-3 rounded-lg">
+                    Contact
+                </button>
+
+            </nav>
+
+        </div>
+    </header>
+
+
+    <!-- =========================================================
+         MAIN APPLICATION
+    ========================================================== -->
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <!-- =====================================================
+             HOME
+        ====================================================== -->
+
+        <section id="home" class="app-section py-12">
+
+            <!-- Hero -->
+            <div
+                class="navy-gradient rounded-3xl overflow-hidden shadow-premium relative">
+
+                <div class="absolute -right-20 -top-20 w-72 h-72 rounded-full bg-gold opacity-10"></div>
+
+                <div class="absolute -left-20 -bottom-20 w-72 h-72 rounded-full bg-white opacity-5"></div>
+
+                <div class="relative px-6 py-14 md:px-12 md:py-20">
+
+                    <div class="max-w-3xl">
+
+                        <span
+                            class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 text-gold text-sm font-semibold mb-5">
+                            <span class="w-2 h-2 rounded-full bg-gold"></span>
+                            O/L Commerce Student Portal
+                        </span>
+
+                        <h2
+                            class="text-4xl md:text-6xl font-extrabold text-white leading-tight">
+                            ස්මාර්ට්
+                            <span class="text-gold">Commerce</span>
+                            පන්තිය
+                        </h2>
+
+                        <p class="mt-5 text-lg text-blue-100 max-w-2xl">
+                            ඔබේ පන්තියේ Recordings, Tutes, Daily Dose,
+                            Spot Tests සහ STEP Exam progress එක
+                            එකම තැනකින් කළමනාකරණය කරගන්න.
+                        </p>
+
+                        <div class="mt-8 flex flex-wrap gap-3">
+
+                            <button
+                                onclick="showSection('recordings')"
+                                class="gold-gradient text-navy px-6 py-3 rounded-xl font-bold">
+                                Class Recordings →
+                            </button>
+
+                            <button
+                                onclick="showSection('materials')"
+                                class="bg-white/10 text-white border border-white/20 px-6 py-3 rounded-xl font-bold hover:bg-white/20">
+                                Study Materials
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Quick Stats -->
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mt-8">
+
+                <div class="bg-white rounded-2xl p-6 shadow-premium">
+                    <div class="text-3xl mb-3">🎥</div>
+                    <p class="text-sm text-slate-500">Class Recordings</p>
+                    <h3 class="text-2xl font-extrabold text-navy">
+                        50+
+                    </h3>
+                </div>
+
+                <div class="bg-white rounded-2xl p-6 shadow-premium">
+                    <div class="text-3xl mb-3">📚</div>
+                    <p class="text-sm text-slate-500">Study Materials</p>
+                    <h3 class="text-2xl font-extrabold text-navy">
+                        100+
+                    </h3>
+                </div>
+
+                <div class="bg-white rounded-2xl p-6 shadow-premium">
+                    <div class="text-3xl mb-3">📝</div>
+                    <p class="text-sm text-slate-500">Daily Dose</p>
+                    <h3 class="text-2xl font-extrabold text-navy">
+                        01–50
+                    </h3>
+                </div>
+
+                <div class="bg-white rounded-2xl p-6 shadow-premium">
+                    <div class="text-3xl mb-3">🏆</div>
+                    <p class="text-sm text-slate-500">STEP Exams</p>
+                    <h3 class="text-2xl font-extrabold text-navy">
+                        03
+                    </h3>
+                </div>
+
+            </div>
+
+
+            <!-- Notice Board -->
+            <div class="mt-10">
+
+                <div class="flex items-center justify-between mb-5">
+
+                    <div>
+                        <p class="text-sm text-gold font-bold uppercase">
+                            Latest Updates
+                        </p>
+
+                        <h2 class="text-2xl font-extrabold text-navy">
+                            Notice Board
+                        </h2>
+                    </div>
+
+                    <span
+                        class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-bold">
+                        LIVE
+                    </span>
+
+                </div>
+
+                <div
+                    id="announcementContainer"
+                    class="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================================
+             CLASS RECORDINGS
+        ====================================================== -->
+
+        <section id="recordings" class="app-section hidden py-12">
+
+            <div class="mb-8">
+
+                <p class="text-sm text-gold font-bold uppercase">
+                    LMS Video Library
+                </p>
+
+                <h2 class="text-3xl md:text-4xl font-extrabold text-navy">
+                    Class Recordings
+                </h2>
+
+                <p class="mt-2 text-slate-500">
+                    Missed a class? Find the lesson and watch it again.
+                </p>
+
+            </div>
+
+
+            <!-- Search + Filter -->
+            <div
+                class="bg-white rounded-2xl p-5 shadow-premium mb-7 grid md:grid-cols-3 gap-4">
+
+                <div class="md:col-span-2">
+
+                    <label class="text-sm font-semibold text-slate-600">
+                        Search Lesson
+                    </label>
+
+                    <input
+                        id="recordingSearch"
+                        oninput="renderRecordings()"
+                        type="text"
+                        placeholder="Search Grade 10, Grade 11, Accounting..."
+                        class="mt-2 w-full border border-slate-200 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-gold">
+
+                </div>
+
+                <div>
+
+                    <label class="text-sm font-semibold text-slate-600">
+                        Grade / Category
+                    </label>
+
+                    <select
+                        id="recordingFilter"
+                        onchange="renderRecordings()"
+                        class="mt-2 w-full border border-slate-200 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-gold">
+
+                        <option value="all">All Classes</option>
+                        <option value="Grade 10">Grade 10</option>
+                        <option value="Grade 11">Grade 11</option>
+                        <option value="Revision">Revision</option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+
+            <div
+                id="recordingsContainer"
+                class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            </div>
+
+        </section>
+
+
+        <!-- =====================================================
+             MATERIALS
+        ====================================================== -->
+
+        <section id="materials" class="app-section hidden py-12">
+
+            <div class="mb-8">
+
+                <p class="text-sm text-gold font-bold uppercase">
+                    Study Resources
+                </p>
+
+                <h2 class="text-3xl md:text-4xl font-extrabold text-navy">
+                    Tutes / PDFs
+                </h2>
+
+                <p class="mt-2 text-slate-500">
+                    Tutes, Daily Dose papers, STEP papers and other
+                    learning resources.
+                </p>
+
+            </div>
+
+
+            <div
+                id="materialsContainer"
+                class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            </div>
+
+        </section>
+
+
+        <!-- =====================================================
+             MARKS DASHBOARD
+        ====================================================== -->
+
+        <section id="marks" class="app-section hidden py-12">
+
+            <!-- Guest Message -->
+            <div
+                id="marksGuest"
+                class="bg-white rounded-3xl shadow-premium p-10 text-center">
+
+                <div class="text-5xl mb-5">🔐</div>
+
+                <h2 class="text-2xl font-extrabold text-navy">
+                    Student Dashboard
+                </h2>
+
+                <p class="text-slate-500 mt-2 max-w-lg mx-auto">
+                    Daily Dose, Spot Tests සහ STEP Exam marks
+                    බලන්න Student Login කරන්න.
+                </p>
+
+                <button
+                    onclick="openLoginModal()"
+                    class="mt-6 gold-gradient text-navy px-6 py-3 rounded-xl font-bold">
+                    Login to Dashboard
+                </button>
+
+            </div>
+
+
+            <!-- Logged-in Dashboard -->
+            <div
+                id="marksDashboard"
+                class="hidden">
+
+                <div class="mb-8">
+
+                    <p class="text-sm text-gold font-bold uppercase">
+                        Student Performance
+                    </p>
+
+                    <h2 class="text-3xl md:text-4xl font-extrabold text-navy">
+                        My Progress Dashboard
+                    </h2>
+
+                    <p
+                        id="dashboardWelcome"
+                        class="text-slate-500 mt-2">
+                    </p>
+
+                </div>
+
+
+                <!-- Summary Cards -->
+                <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+
+                    <div class="bg-white rounded-2xl p-6 shadow-premium">
+
+                        <p class="text-sm text-slate-500">
+                            Daily Dose Average
+                        </p>
+
+                        <h3
+                            id="dailyAverage"
+                            class="text-3xl font-extrabold text-navy mt-2">
+                            —
+                        </h3>
+
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-6 shadow-premium">
+
+                        <p class="text-sm text-slate-500">
+                            Spot Test Average
+                        </p>
+
+                        <h3
+                            id="spotAverage"
+                            class="text-3xl font-extrabold text-navy mt-2">
+                            —
+                        </h3>
+
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-6 shadow-premium">
+
+                        <p class="text-sm text-slate-500">
+                            STEP Average
+                        </p>
+
+                        <h3
+                            id="stepAverage"
+                            class="text-3xl font-extrabold text-navy mt-2">
+                            —
+                        </h3>
+
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-6 shadow-premium">
+
+                        <p class="text-sm text-slate-500">
+                            Current Grade
+                        </p>
+
+                        <h3
+                            id="currentGrade"
+                            class="text-3xl font-extrabold text-navy mt-2">
+                            —
+                        </h3>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Daily Dose -->
+                <div class="bg-white rounded-2xl shadow-premium p-6 mb-7">
+
+                    <div class="flex justify-between items-center mb-5">
+
+                        <div>
+                            <h3 class="text-xl font-extrabold text-navy">
+                                Daily Dose Marks
+                            </h3>
+
+                            <p class="text-sm text-slate-500">
+                                Session 01 – 50
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div
+                        id="dailyMarksContainer"
+                        class="grid grid-cols-5 sm:grid-cols-10 gap-2">
+                    </div>
+
+                </div>
+
+
+                <!-- Spot Tests -->
+                <div class="bg-white rounded-2xl shadow-premium p-6 mb-7">
+
+                    <h3 class="text-xl font-extrabold text-navy">
+                        Spot Tests
+                    </h3>
+
+                    <p class="text-sm text-slate-500 mb-5">
+                        Six class tests
+                    </p>
+
+                    <div
+                        id="spotTestsContainer"
+                        class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    </div>
+
+                </div>
+
+
+                <!-- STEP Exams -->
+                <div class="bg-white rounded-2xl shadow-premium p-6">
+
+                    <h3 class="text-xl font-extrabold text-navy">
+                        STEP Exam Progress
+                    </h3>
+
+                    <p class="text-sm text-slate-500 mb-5">
+                        Target Achievement
+                    </p>
+
+                    <div
+                        id="stepContainer"
+                        class="grid md:grid-cols-3 gap-5">
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================================
+             CONTACT
+        ====================================================== -->
+
+        <section id="contact" class="app-section hidden py-12">
+
+            <div class="max-w-4xl mx-auto">
+
+                <div class="text-center mb-10">
+
+                    <p class="text-sm text-gold font-bold uppercase">
+                        Get in Touch
+                    </p>
+
+                    <h2 class="text-3xl md:text-4xl font-extrabold text-navy">
+                        ස්මාර්ට් Commerce පන්තිය
+                    </h2>
+
+                    <p class="mt-3 text-slate-500">
+                        Class information සහ student support සඳහා
+                        අප හා සම්බන්ධ වන්න.
+                    </p>
+
+                </div>
+
+
+                <div class="grid md:grid-cols-3 gap-5">
+
+                    <div class="bg-white rounded-2xl p-7 shadow-premium text-center">
+                        <div class="text-3xl mb-4">📱</div>
+                        <h3 class="font-bold text-navy">
+                            WhatsApp
+                        </h3>
+                        <p class="text-sm text-slate-500 mt-2">
+                            Student Support
+                        </p>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-7 shadow-premium text-center">
+                        <div class="text-3xl mb-4">▶️</div>
+                        <h3 class="font-bold text-navy">
+                            YouTube
+                        </h3>
+                        <p class="text-sm text-slate-500 mt-2">
+                            Class Resources
+                        </p>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-7 shadow-premium text-center">
+                        <div class="text-3xl mb-4">✉️</div>
+                        <h3 class="font-bold text-navy">
+                            Email
+                        </h3>
+                        <p class="text-sm text-slate-500 mt-2">
+                            Academic Support
+                        </p>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- =========================================================
+         LOGIN MODAL
+    ========================================================== -->
+
+    <div
+        id="loginModal"
+        class="hidden fixed inset-0 z-50 modal-backdrop items-center justify-center p-4">
+
+        <div
+            class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden">
+
+            <div class="navy-gradient px-7 py-8 text-white">
+
+                <button
+                    onclick="closeLoginModal()"
+                    class="float-right text-white/70 hover:text-white text-2xl">
+                    ×
+                </button>
+
+                <div
+                    class="w-14 h-14 rounded-2xl gold-gradient text-navy flex items-center justify-center font-extrabold text-xl mb-5">
+                    SC
+                </div>
+
+                <h2 class="text-2xl font-extrabold">
+                    Student Login
+                </h2>
+
+                <p class="text-blue-100 text-sm mt-1">
+                    ස්මාර්ට් Commerce පන්තිය Student Portal
+                </p>
+
+            </div>
+
+
+            <form
+                id="loginForm"
+                onsubmit="handleLogin(event)"
+                class="p-7">
+
+                <div class="mb-5">
+
+                    <label class="text-sm font-semibold text-slate-700">
+                        Index Number / Email
+                    </label>
+
+                    <input
+                        id="loginIdentifier"
+                        required
+                        type="text"
+                        placeholder="e.g. 12345 or student@email.com"
+                        class="mt-2 w-full border border-slate-200 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-gold">
+
+                </div>
+
+
+                <div class="mb-5">
+
+                    <label class="text-sm font-semibold text-slate-700">
+                        Password
+                    </label>
+
+                    <input
+                        id="loginPassword"
+                        required
+                        type="password"
+                        placeholder="••••••••"
+                        class="mt-2 w-full border border-slate-200 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-gold">
+
+                </div>
+
+
+                <div
+                    id="loginError"
+                    class="hidden bg-red-50 text-red-600 text-sm rounded-xl p-3 mb-4">
+                </div>
+
+
+                <button
+                    id="loginSubmitButton"
+                    type="submit"
+                    class="w-full gold-gradient text-navy font-extrabold py-3.5 rounded-xl">
+                    Login
+                </button>
+
+
+                <p class="text-xs text-center text-slate-400 mt-5">
+                    Student access only • Contact the teacher if you
+                    forgot your password.
+                </p>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================================================
+         VIDEO MODAL
+    ========================================================== -->
+
+    <div
+        id="videoModal"
+        class="hidden fixed inset-0 z-50 modal-backdrop items-center justify-center p-4">
+
+        <div class="w-full max-w-5xl">
+
+            <div
+                class="bg-black rounded-2xl overflow-hidden shadow-2xl">
+
+                <div
+                    class="flex items-center justify-between px-5 py-4 bg-navy text-white">
+
+                    <h3
+                        id="videoModalTitle"
+                        class="font-bold">
+                        Class Recording
+                    </h3>
+
+                    <button
+                        onclick="closeVideoModal()"
+                        class="text-2xl text-white/70 hover:text-white">
+                        ×
+                    </button>
+
+                </div>
+
+                <div
+                    id="videoPlayerContainer"
+                    class="aspect-video bg-black">
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================================================
+         FOOTER
+    ========================================================== -->
+
+    <footer class="bg-navy text-white mt-16">
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+
+            <div class="flex flex-col md:flex-row justify-between gap-6">
+
+                <div>
+                    <h3 class="font-extrabold text-lg">
+                        ස්මාර්ට් Commerce පන්තිය
+                    </h3>
+
+                    <p class="text-blue-200 text-sm mt-2">
+                        O/L Commerce • Smart Learning Portal
+                    </p>
+                </div>
+
+                <p class="text-blue-200 text-sm">
+                    © 2026 ස්මාර්ට් Commerce පන්තිය
+                </p>
+
+            </div>
+
+        </div>
+
+    </footer>
+
+
+    <!-- Firebase + Application -->
+    <script type="module" src="firebase-config.js"></script>
+    <script type="module" src="app.js"></script>
+
+</body>
+</html>
